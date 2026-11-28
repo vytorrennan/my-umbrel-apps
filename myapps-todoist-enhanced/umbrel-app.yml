@@ -1,0 +1,27 @@
+manifestVersion: 1
+id: myapps-todoist-enhanced
+category: productivity
+name: Enhanced for Todoist
+version: "2.37.0-umbrel.1"
+tagline: Plan your week with a self-hosted task manager
+icon: https://raw.githubusercontent.com/vytorrennan/my-umbrel-apps/main/myapps-todoist-enhanced/icon.png
+description: >-
+  Plan your week, organize tasks into projects, and review your workload.
+  Create an account on your Umbrel or try the built-in demo. No Todoist
+  account is required.
+
+  This independent standalone edition stores tasks, accounts, and
+  attachments on your Umbrel.
+developer: vytorrennan
+website: https://github.com/vytorrennan/todoist-enhanced-standalone
+submitter: vytorrennan
+submission: https://github.com/vytorrennan/my-umbrel-apps
+repo: https://github.com/vytorrennan/todoist-enhanced-standalone
+support: https://github.com/vytorrennan/todoist-enhanced-standalone/issues
+port: 8787
+gallery: []
+releaseNotes: Initial Umbrel package for Enhanced for Todoist 2.37.0.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""

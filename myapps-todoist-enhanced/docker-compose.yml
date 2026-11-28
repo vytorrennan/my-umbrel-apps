@@ -1,0 +1,25 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: myapps-todoist-enhanced_server_1
+      APP_PORT: 8787
+
+  server:
+    image: localhost:5050/todoist-enhanced-standalone:2.37.0-umbrel.1
+    init: true
+    restart: on-failure
+    environment:
+      TDE_SIGNUP: open
+    volumes:
+      - user_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/v1/health').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  user_data:
+    external: true
+    name: myapps-todoist-enhanced-data
