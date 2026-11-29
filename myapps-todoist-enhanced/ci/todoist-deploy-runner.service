@@ -1,0 +1,13 @@
+[Unit]
+Description=GitHub Actions delivery runner for Enhanced for Todoist
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/home/umbrel/umbrel/todoist-ci-runner
+ExecStart=/home/umbrel/umbrel/todoist-ci-runner/run.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

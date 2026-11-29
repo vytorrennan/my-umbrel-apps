@@ -1,0 +1,1 @@
+umbrel ALL=(root) NOPASSWD: /home/umbrel/umbrel/todoist-ci/publish.sh ""
