@@ -89,12 +89,17 @@ if [[ "$(docker inspect --type container --format '{{.Config.Image}} {{.State.He
 fi
 
 printf 'Waiting for Umbrel to refresh the community store to %s.\n' "$version"
+catalog_has_version() {
+  local manifest
+  for manifest in /home/umbrel/umbrel/app-stores/vytorrennan-my-umbrel-apps-github-*/"$app_id"/umbrel-app.yml; do
+    if [[ -f "$manifest" ]] && grep -Fxq "version: \"$version\"" "$manifest"; then
+      return 0
+    fi
+  done
+  return 1
+}
 for (( attempt = 0; attempt < 42; attempt++ )); do
-  store_version=$(umbreld client appStore.registry.query | python3 -c '
-import json, sys
-app_id = sys.argv[1]
-print(next((app["version"] for repo in json.load(sys.stdin) for app in repo["apps"] if app["id"] == app_id), ""))' "$app_id")
-  if [[ "$store_version" == "$version" ]]; then
+  if catalog_has_version; then
     break
   fi
   sleep 10
