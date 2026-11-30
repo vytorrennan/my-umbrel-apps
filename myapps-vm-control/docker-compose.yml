@@ -5,7 +5,7 @@ services:
       APP_PORT: 8080
 
   server:
-    image: localhost:5050/vm-control:1.0.2
+    image: localhost:5050/vm-control:1.0.3
     init: true
     restart: on-failure
     volumes:

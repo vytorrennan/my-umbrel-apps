@@ -1,13 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="VM Control">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4f46e5"/>
-      <stop offset="1" stop-color="#0ea5e9"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect x="96" y="118" width="320" height="214" rx="26" fill="none" stroke="#fff" stroke-width="28"/>
-  <path d="M200 394h112M256 332v62" stroke="#fff" stroke-width="28" stroke-linecap="round"/>
-  <path d="M256 170v54" stroke="#fff" stroke-width="24" stroke-linecap="round"/>
-  <path d="M214 190a58 58 0 1 0 84 0" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/>
+  <rect width="512" height="512" rx="112" fill="#1f1d1a"/>
+  <rect x="96" y="118" width="320" height="214" rx="26" fill="none" stroke="#ebe6dc" stroke-width="28"/>
+  <path d="M200 394h112M256 332v62" stroke="#ebe6dc" stroke-width="28" stroke-linecap="round"/>
+  <path d="M256 170v54" stroke="#d4a24c" stroke-width="24" stroke-linecap="round"/>
+  <path d="M214 190a58 58 0 1 0 84 0" fill="none" stroke="#d4a24c" stroke-width="24" stroke-linecap="round"/>
 </svg>

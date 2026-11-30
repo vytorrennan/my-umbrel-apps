@@ -42,8 +42,8 @@ Settings > AI agents (MCP) must be on, and its machine permission must include t
 Umbrel pulls the image from the loopback registry at `localhost:5050`, which the Todoist app's `prepare-umbrel.sh` sets up. Build on Umbrel from a copy of this folder:
 
 ```sh
-sudo docker build --build-arg APP_VERSION=1.0.2 -t localhost:5050/vm-control:1.0.2 .
-sudo docker push localhost:5050/vm-control:1.0.2
+sudo docker build --build-arg APP_VERSION=1.0.3 -t localhost:5050/vm-control:1.0.3 .
+sudo docker push localhost:5050/vm-control:1.0.3
 ```
 
 Then refresh the community app store in Umbrel and install **VM Control**. In Settings > Users, share the app with the member. Any member you share it with can control every machine in `MACHINE_IDS`; the app has no per-member assignments because umbrelOS doesn't tell apps who is viewing.
