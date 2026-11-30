@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VM Control</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icon.svg" alt="" width="36" height="36">
+      <h1>Virtual machines</h1>
+    </header>
+    <p id="notice" class="notice" hidden></p>
+    <section id="machines" aria-live="polite"></section>
+  </main>
+
+  <template id="machine-template">
+    <article class="machine">
+      <div class="head">
+        <div>
+          <h2 class="name"></h2>
+          <p class="specs"></p>
+        </div>
+        <span class="state"></span>
+      </div>
+      <p class="error" hidden></p>
+      <div class="actions">
+        <button type="button" data-action="start" class="primary">Start</button>
+        <button type="button" data-action="stop">Shut down</button>
+        <button type="button" data-action="restart">Restart</button>
+        <button type="button" data-action="force-stop" class="danger">Force off</button>
+      </div>
+      <details class="connect">
+        <summary>How to connect</summary>
+        <div class="connect-body">Loading…</div>
+      </details>
+      <details class="screen">
+        <summary>Screen</summary>
+        <div class="screen-body">
+          <img alt="Current screen of the virtual machine" hidden>
+          <p class="screen-note">Start the machine to see its screen.</p>
+          <button type="button" class="refresh">Refresh</button>
+        </div>
+      </details>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

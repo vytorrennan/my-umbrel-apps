@@ -1,0 +1,21 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: myapps-vm-control_server_1
+      APP_PORT: 8080
+
+  server:
+    image: localhost:5050/vm-control:1.0.0
+    init: true
+    restart: on-failure
+    volumes:
+      # Holds config.env with the umbrelOS MCP token. It lives on the host,
+      # outside this public repo and outside app-data, so it survives app
+      # reinstalls. See README.md for the file format.
+      - /home/umbrel/umbrel/vm-control:/config:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

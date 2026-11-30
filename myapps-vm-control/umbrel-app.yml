@@ -1,0 +1,31 @@
+manifestVersion: 1
+id: myapps-vm-control
+category: developer
+name: VM Control
+version: "1.0.0"
+tagline: Let Umbrel members start and stop their virtual machines
+icon: https://raw.githubusercontent.com/vytorrennan/my-umbrel-apps/main/myapps-vm-control/public/icon.svg
+description: >-
+  Share this app with an Umbrel member to let them start, shut down, restart,
+  and force off the virtual machines you assign to them. They can also see
+  each machine's screen and how to connect to it.
+
+  Members cannot delete machines, change CPU, memory, disk, or port forwards,
+  or see machines you have not assigned.
+
+  The app talks to umbrelOS through its AI agents (MCP) endpoint. Its token and
+  the assigned machine IDs are read from /home/umbrel/umbrel/vm-control/config.env
+  on the Umbrel host, so no secrets live in this app store. See README.md for setup.
+developer: vytorrennan
+website: https://github.com/vytorrennan/my-umbrel-apps
+submitter: vytorrennan
+submission: https://github.com/vytorrennan/my-umbrel-apps
+repo: https://github.com/vytorrennan/my-umbrel-apps
+support: https://github.com/vytorrennan/my-umbrel-apps/issues
+port: 3741
+gallery: []
+releaseNotes: First release.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
