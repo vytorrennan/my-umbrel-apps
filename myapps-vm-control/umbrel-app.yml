@@ -2,7 +2,7 @@ manifestVersion: 1
 id: myapps-vm-control
 category: developer
 name: VM Control
-version: "1.0.0"
+version: "1.0.1"
 tagline: Let Umbrel members start and stop their virtual machines
 icon: https://raw.githubusercontent.com/vytorrennan/my-umbrel-apps/main/myapps-vm-control/public/icon.svg
 description: >-
@@ -24,7 +24,7 @@ repo: https://github.com/vytorrennan/my-umbrel-apps
 support: https://github.com/vytorrennan/my-umbrel-apps/issues
 port: 3741
 gallery: []
-releaseNotes: First release.
+releaseNotes: Fix the screen preview, which the page blocked from loading.
 dependencies: []
 path: ""
 defaultUsername: ""
