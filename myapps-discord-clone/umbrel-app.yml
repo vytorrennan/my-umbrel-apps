@@ -1,0 +1,24 @@
+manifestVersion: 1
+id: myapps-discord-clone
+category: social
+name: Discord Clone
+version: "1.0.0-umbrel.1"
+tagline: Host chat, voice, and communities on your Umbrel
+icon: https://raw.githubusercontent.com/vytorrennan/my-umbrel-apps/main/myapps-discord-clone/icon.svg
+description: >-
+  Create a local account, start a community, and invite people to text and
+  voice channels. The app stores messages and file uploads on your Umbrel.
+  Voice, camera, and screen sharing require a trusted HTTPS address.
+developer: vytorrennan
+website: https://github.com/vytorrennan/discord-clone
+submitter: vytorrennan
+submission: https://github.com/vytorrennan/my-umbrel-apps
+repo: https://github.com/vytorrennan/discord-clone
+support: https://github.com/vytorrennan/discord-clone/issues
+port: 3743
+gallery: []
+releaseNotes: Initial Umbrel package.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""

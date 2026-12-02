@@ -1,0 +1,23 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: myapps-discord-clone_server_1
+      APP_PORT: 3001
+
+  server:
+    image: localhost:5050/discord-clone:1.0.0-umbrel.1
+    init: true
+    restart: on-failure
+    volumes:
+      - user_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  user_data:
+    external: true
+    name: myapps-discord-clone-data
