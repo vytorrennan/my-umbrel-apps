@@ -2,7 +2,7 @@ manifestVersion: 1
 id: myapps-discord-clone
 category: social
 name: Discord Clone
-version: "1.0.0-umbrel.2"
+version: "1.0.0-umbrel.3"
 tagline: Host chat, voice, and communities on your Umbrel
 icon: https://raw.githubusercontent.com/vytorrennan/my-umbrel-apps/main/myapps-discord-clone/icon.svg
 description: >-
@@ -17,7 +17,7 @@ repo: https://github.com/vytorrennan/discord-clone
 support: https://github.com/vytorrennan/discord-clone/issues
 port: 3743
 gallery: []
-releaseNotes: Store app data in a persistent host directory.
+releaseNotes: Add advanced neural noise suppression to voice input.
 dependencies: []
 path: ""
 defaultUsername: ""

@@ -33,6 +33,6 @@ On another Umbrel, load the archive into Docker, push the image to its loopback 
 
 ```sh
 sudo docker load -i discord-clone.tar
-sudo docker push localhost:5050/discord-clone:1.0.0-umbrel.1
+sudo docker push localhost:5050/discord-clone:1.0.0-umbrel.3
 install -d -m 0700 /home/umbrel/.local/share/discord-clone
 ```
