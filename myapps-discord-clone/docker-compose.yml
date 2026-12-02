@@ -9,15 +9,14 @@ services:
     init: true
     restart: on-failure
     volumes:
-      - user_data:/data
+      - type: bind
+        source: /home/umbrel/.local/share/discord-clone
+        target: /data
+        bind:
+          create_host_path: false
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 10s
-
-volumes:
-  user_data:
-    external: true
-    name: myapps-discord-clone-data
