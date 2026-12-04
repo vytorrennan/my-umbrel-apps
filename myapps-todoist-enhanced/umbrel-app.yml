@@ -2,7 +2,7 @@ manifestVersion: 1
 id: myapps-todoist-enhanced
 category: productivity
 name: Enhanced for Todoist
-version: "2.37.0-umbrel.g63860c71e9ff"
+version: "2.37.0-umbrel.g421bda883f53"
 tagline: Plan your week with a self-hosted task manager
 icon: https://raw.githubusercontent.com/vytorrennan/my-umbrel-apps/main/myapps-todoist-enhanced/icon.png
 description: >-
@@ -20,7 +20,7 @@ repo: https://github.com/vytorrennan/todoist-enhanced-standalone
 support: https://github.com/vytorrennan/todoist-enhanced-standalone/issues
 port: 8787
 gallery: []
-releaseNotes: Automated build of standalone commit 63860c71e9ff.
+releaseNotes: Automated build of standalone commit 421bda883f53.
 dependencies: []
 path: ""
 defaultUsername: ""

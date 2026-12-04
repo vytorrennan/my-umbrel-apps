@@ -5,7 +5,7 @@ services:
       APP_PORT: 8787
 
   server:
-    image: localhost:5050/todoist-enhanced-standalone:2.37.0-umbrel.g63860c71e9ff
+    image: localhost:5050/todoist-enhanced-standalone:2.37.0-umbrel.g421bda883f53
     init: true
     restart: on-failure
     environment:
