@@ -8,6 +8,10 @@ services:
     image: localhost:5050/todoist-enhanced-standalone:2.37.0-umbrel.g421bda883f53
     init: true
     restart: on-failure
+    # Reachable only from the server itself, for the phone-only Tailscale Service
+    # (svc:tasks), which bypasses the Umbrel login for the phone alone.
+    ports:
+      - "127.0.0.1:18787:8787"
     environment:
       TDE_SIGNUP: open
     volumes:
