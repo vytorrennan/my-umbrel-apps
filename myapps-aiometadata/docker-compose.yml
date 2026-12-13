@@ -1,0 +1,69 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: myapps-aiometadata_server_1
+      APP_PORT: 3232
+      # Addon clients cannot complete Umbrel's browser login. AIOMetadata
+      # protects administration and saved profiles with its own credentials.
+      PROXY_AUTH_ADD: "false"
+
+  server:
+    image: ghcr.io/cedya77/aiometadata:4.2.3@sha256:3e4f0b479de6c58b4ceac513df0b29e0adcd3e26afdc729f2b1f709072becf74
+    init: true
+    restart: on-failure
+    environment:
+      NODE_ENV: production
+      PORT: 3232
+      HOST_NAME: ${APP_AIOMETADATA_PUBLIC_URL}
+      ADMIN_KEY: ${APP_PASSWORD}
+      DISABLE_GUEST_MODE: "true"
+      DATABASE_URI: sqlite://addon/data/db.sqlite
+      REDIS_URL: redis://redis:6379
+      # Fetch metadata on demand on this shared, memory-constrained server.
+      ENABLE_CACHE_WARMING: "false"
+      CACHE_WARMUP_ON_STARTUP: "false"
+      TMDB_POPULAR_WARMING_ENABLED: "false"
+      MAL_WARMUP_ENABLED: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/aiometadata:/app/addon/data
+      - ${APP_DATA_DIR}/icon.svg:/app/public/umbrel-icon.svg:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3232/health/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  redis:
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    restart: on-failure
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --save
+      - "3600 1"
+      - --maxmemory
+      - 192mb
+      - --maxmemory-policy
+      - allkeys-lru
+    volumes:
+      - ${APP_DATA_DIR}/data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

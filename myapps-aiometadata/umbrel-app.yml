@@ -1,0 +1,37 @@
+manifestVersion: 1
+id: myapps-aiometadata
+category: media
+name: AIO Metadata
+version: "4.2.3-umbrel.2"
+tagline: Movie, TV, and anime metadata for Nuvio and Stremio
+icon: https://server.feist-nominal.ts.net:3232/umbrel-icon.svg?v=4
+description: >-
+  Build your own movie, TV, and anime catalogs with AIOMetadata. Choose
+  metadata and artwork providers, organize home-screen rows, and install
+  your personal addon URL in Nuvio or Stremio.
+
+  Open the app to configure your providers and save a password-protected
+  profile. A TMDB API key is required to save a profile; no provider keys are
+  included. The admin key shown by Umbrel unlocks the administration dashboard.
+
+  For anime, choose a provider with episode numbering that matches your
+  stream addon. This package uses your existing Umbrel HTTPS gateway at
+  https://server.feist-nominal.ts.net:3232. Your client devices must be able
+  to reach that address. See the package README for setup instructions.
+  Keep this instance on your private network.
+developer: cedya77
+website: https://github.com/cedya77/aiometadata
+submitter: vytorrennan
+submission: https://github.com/vytorrennan/my-umbrel-apps
+repo: https://github.com/cedya77/aiometadata
+support: https://github.com/cedya77/aiometadata/issues
+port: 3232
+gallery: []
+releaseNotes: >-
+  New home-screen icon: AIOMetadata's magnifying-glass logo redrawn in muted teal
+  on a dark tile. The icon is served by this instance over HTTPS.
+  AIOMetadata remains on upstream 4.2.3.
+dependencies: []
+path: /configure
+defaultUsername: ""
+defaultPassword: $APP_PASSWORD
