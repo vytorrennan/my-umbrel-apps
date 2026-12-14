@@ -70,11 +70,39 @@ passwords; treat their manifest URLs as private. Keep the service on a trusted
 network. API keys entered in a profile are stored by this instance; use the
 dashboard's **Built-in** keys when sharing server-wide provider credentials.
 
-`data/aiometadata` contains the SQLite database, profiles, and dashboard settings.
-`data/redis` contains the Redis cache. Back up the app data before upgrades;
-Umbrel removes app data on uninstall. Redis evicts cached entries above 192 MiB
-of cache memory (its total process memory can be higher). Background catalog
-warming is disabled by default and can be enabled in the dashboard.
+`data/aiometadata` contains the SQLite database, profiles, dashboard settings,
+the pre-indexed SQLite ID mappings (`wiki-mappings-lite.sqlite`), the on-demand
+Redis snapshot (`redis-lite/`), and the disk HTTP response cache
+(`gate-cache/`). Back up the app data before upgrades; Umbrel removes app data
+on uninstall.
+
+## Low-memory architecture and build
+
+This package wraps the upstream 4.2.3 image in a single container with
+`aio-gate` (a small Go edge proxy and supervisor) and Node preload hooks
+(`lite/preload.js`):
+
+- **Idle sleep:** `aio-gate` listens on port 3232, answers `/health/ready` and
+  `/umbrel-icon.svg`, and serves cached Stremio addon responses (`manifest.json`,
+  `catalog`, `meta`) directly from disk without starting Node or
+  Redis. Subtitle routes always proxy to Node so watch tracking still runs.
+  Any cache miss, config change, or UI request wakes an embedded Redis 8
+  instance (`16mb` maxmemory) and AIOMetadata on demand, then puts both back to
+  sleep after `GATE_IDLE_SECONDS` (default 120s) of inactivity (staying awake
+  or scheduling a wake when `tracker_outbox` has pending retries). Successful
+  mutating requests clear the disk response cache.
+- **Disk-backed lookups:** IMDb ratings binary-search `imdb-ratings.bin` on
+  disk instead of loading into RAM, and the Wikidata/Dins ID mappings compile
+  once into `wiki-mappings-lite.sqlite`. TMDB keyword and network indexes load
+  lazily on first Discover Builder query.
+
+Build and push the image to Umbrel's local registry at `localhost:5050` from
+this folder on the Umbrel host:
+
+```sh
+sudo docker build -t localhost:5050/aiometadata-lite:4.2.3-umbrel.3 .
+sudo docker push localhost:5050/aiometadata-lite:4.2.3-umbrel.3
+```
 
 The upstream image includes its own license notices and links to its source.
 The home-screen icon is a redrawn SVG based on AIOMetadata's magnifying-glass

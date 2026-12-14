@@ -2,7 +2,7 @@ manifestVersion: 1
 id: myapps-aiometadata
 category: media
 name: AIO Metadata
-version: "4.2.3-umbrel.2"
+version: "4.2.3-umbrel.3"
 tagline: Movie, TV, and anime metadata for Nuvio and Stremio
 icon: https://server.feist-nominal.ts.net:3232/umbrel-icon.svg?v=4
 description: >-
@@ -28,9 +28,11 @@ support: https://github.com/cedya77/aiometadata/issues
 port: 3232
 gallery: []
 releaseNotes: >-
-  New home-screen icon: AIOMetadata's magnifying-glass logo redrawn in muted teal
-  on a dark tile. The icon is served by this instance over HTTPS.
-  AIOMetadata remains on upstream 4.2.3.
+  Low-memory single-container architecture: replaces the always-on Node and
+  Redis pair with a small Go edge proxy and disk response cache that wakes
+  Node and Redis on demand and puts them to sleep after 2 minutes idle.
+  Static IMDb ratings and Wikidata/Dins ID mappings now query disk and SQLite
+  instead of loading into RAM. AIOMetadata remains on upstream 4.2.3.
 dependencies: []
 path: /configure
 defaultUsername: ""
