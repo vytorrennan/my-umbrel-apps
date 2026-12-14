@@ -2,7 +2,7 @@ manifestVersion: 1
 id: myapps-discord-clone
 category: social
 name: Discord Clone
-version: "1.0.0-umbrel.3.1"
+version: "1.0.0-umbrel.3.2"
 tagline: Host chat, voice, and communities on your Umbrel
 icon: https://raw.githubusercontent.com/vytorrennan/my-umbrel-apps/main/myapps-discord-clone/icon.svg
 description: >-
@@ -17,7 +17,7 @@ repo: https://github.com/vytorrennan/discord-clone
 support: https://github.com/vytorrennan/discord-clone/issues
 port: 3743
 gallery: []
-releaseNotes: Cap Node old-space heap at 96 MiB, set MALLOC_ARENA_MAX=2, and replace the Node healthcheck with a lightweight bash HTTP check.
+releaseNotes: Reduce V8 semi-space size (--max-semi-space-size=2) and relax healthcheck interval to 5m so idle memory stays lower.
 dependencies: []
 path: ""
 defaultUsername: ""

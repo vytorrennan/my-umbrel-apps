@@ -9,7 +9,7 @@ services:
     init: true
     restart: on-failure
     environment:
-      NODE_OPTIONS: "--max-old-space-size=96"
+      NODE_OPTIONS: "--max-old-space-size=96 --max-semi-space-size=2"
       MALLOC_ARENA_MAX: "2"
     volumes:
       - type: bind
@@ -19,7 +19,7 @@ services:
           create_host_path: false
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3001 && printf 'GET /api/health HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
-      interval: 30s
+      interval: 5m
       timeout: 5s
       retries: 3
       start_period: 10s
