@@ -204,7 +204,7 @@ stopasgroup=true
 killasgroup=true
 redirect_stderr=true
 stdout_logfile=$LOG_DIR/t3.log
-environment=PATH="/usr/local/lib/agent-hub/provider-bin:$DEV_PATH",HOME="$DEV_HOME",TERM="xterm-256color",FNM_DIR="$DEV_HOME/.fnm",T3CODE_HOME="$DEV_HOME/.t3",T3CODE_SERVER_BROWSER_SANDBOX="0",DOCKER_HOST="$DOCKER_HOST",ANDROID_HOME="$DEV_HOME/Android/Sdk"
+environment=PATH="/usr/local/lib/agent-hub/provider-bin:$DEV_PATH",HOME="$DEV_HOME",TERM="xterm-256color",FNM_DIR="$DEV_HOME/.fnm",T3CODE_HOME="$DEV_HOME/.t3",T3CODE_SERVER_BROWSER_SANDBOX="0",DOCKER_HOST="$DOCKER_HOST",ANDROID_HOME="$DEV_HOME/Android/Sdk",MALLOC_ARENA_MAX="2",GOGC="20"
 
 [program:opencode]
 command=/usr/bin/python3 /usr/local/bin/agent-hub-opencode-server -- opencode serve --port 4096 --hostname 0.0.0.0 --print-logs
@@ -216,7 +216,7 @@ killasgroup=true
 stopwaitsecs=15
 redirect_stderr=true
 stdout_logfile=$LOG_DIR/opencode.log
-environment=PATH="$DEV_PATH",HOME="$DEV_HOME",TERM="xterm-256color",OPENCODE_SERVER_PASSWORD="$PW",OPENCODE_SERVER_USERNAME="opencode",DOCKER_HOST="$DOCKER_HOST"
+environment=PATH="$DEV_PATH",HOME="$DEV_HOME",TERM="xterm-256color",OPENCODE_SERVER_PASSWORD="$PW",OPENCODE_SERVER_USERNAME="opencode",DOCKER_HOST="$DOCKER_HOST",MALLOC_ARENA_MAX="2",GOGC="20"
 
 [program:tailscaled]
 command=/usr/sbin/tailscaled --tun=userspace-networking --socks5-server=localhost:1055
@@ -225,6 +225,7 @@ autostart=true
 autorestart=true
 redirect_stderr=true
 stdout_logfile=$LOG_DIR/tailscaled.log
+environment=GOGC="20",GOMEMLIMIT="48MiB"
 
 
 [program:tailscale-maintenance]
