@@ -21,6 +21,7 @@ services:
       # Preserve this volume; never bake these credentials into the image.
       - agent-hub-data:/home/developer
     environment:
+      - TZ=America/Sao_Paulo
       - TERM=xterm-256color
       - DOCKER_HOST=tcp://dind:2375
       # Optional: use a fixed UI/API password instead of an auto-generated one.
@@ -40,8 +41,11 @@ services:
     privileged: true
     environment:
       - DOCKER_TLS_CERTDIR=
+      # The Alpine-based dind image has no tzdata, so borrow the host's.
+      - TZ=America/Sao_Paulo
     volumes:
       - dind-data:/var/lib/docker
+      - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
       - /home/umbrel/umbrel/agent-projects:/home/developer/Projects
     dns:
       - 1.1.1.1
