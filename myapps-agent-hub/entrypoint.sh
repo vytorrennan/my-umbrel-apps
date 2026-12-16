@@ -32,8 +32,6 @@ BASH_COMPLETION
 fi
 
 mkdir -p "$LOG_DIR"
-touch "$LOG_DIR/t3-autoupdate.log" 2>/dev/null || true
-chown developer:developer "$LOG_DIR/t3-autoupdate.log" 2>/dev/null || true
 
 # Install the window starter on every boot; its schedule stays in the home volume.
 WINDOW_STARTER_DIR="$DEV_HOME/.local/share/codex-window-starter"
@@ -169,6 +167,20 @@ done
 su developer -s /bin/bash -c 'exec /usr/local/bin/agent-hub-opencode-v2'
 # Retained home volumes can hide CLI packages installed in the new image.
 su developer -s /bin/bash -c "export PATH='$DEV_PATH'; command -v claude >/dev/null || npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code"
+# T3 runs through its own service launcher, which updates the server in place.
+# A retained home volume may predate this: install the launcher script, drop the
+# old npm copy that would shadow it, and park service state left by an earlier
+# systemd attempt (protocol 2), which the launcher refuses to start from.
+if [ ! -x "$DEV_HOME/.local/bin/t3" ]; then
+  su developer -s /bin/sh -c "curl -fsSL https://t3.codes/install.sh | T3CODE_HOME='$DEV_HOME/.t3' T3CODE_CHANNEL=nightly sh" ||
+    echo "[agent-hub] WARNING: could not install T3 Code; the t3 program will not start"
+fi
+rm -rf "$DEV_HOME/.npm-global/lib/node_modules/t3" "$DEV_HOME/.npm-global/bin/t3"
+T3_STATE="$DEV_HOME/.t3/runtime/service-state.json"
+if [ -f "$T3_STATE" ] && grep -q '"protocol": *2' "$T3_STATE"; then
+  install -d -o developer -g developer -m 700 "$DEV_HOME/.t3/runtime/pre-launcher-backup"
+  mv "$T3_STATE" "$DEV_HOME/.t3/runtime/pre-launcher-backup/"
+fi
 # T3 uses the supervised server below. Do not let routine CLI commands create
 # a second, persistent managed service. Preserve all other service settings.
 su developer -s /bin/bash -c "export PATH='$DEV_PATH'; opencode service set disabled true"
@@ -194,15 +206,16 @@ pidfile=/var/run/supervisord.pid
 serverurl=unix:///var/run/supervisor.sock
 
 [program:t3]
-command=t3 serve --host 0.0.0.0 --port 3773 --base-dir $DEV_HOME/.t3 --tailscale-serve --tailscale-serve-port 443
+command=$DEV_HOME/.local/bin/t3 __service-launcher --base-dir $DEV_HOME/.t3
 user=developer
 autostart=true
 autorestart=true
 stopasgroup=true
 killasgroup=true
+stopwaitsecs=30
 redirect_stderr=true
 stdout_logfile=$LOG_DIR/t3.log
-environment=PATH="/usr/local/lib/agent-hub/provider-bin:$DEV_PATH",HOME="$DEV_HOME",TERM="xterm-256color",FNM_DIR="$DEV_HOME/.fnm",T3CODE_HOME="$DEV_HOME/.t3",T3CODE_SERVER_BROWSER_SANDBOX="0",DOCKER_HOST="$DOCKER_HOST",ANDROID_HOME="$DEV_HOME/Android/Sdk",MALLOC_ARENA_MAX="2",GOGC="20"
+environment=PATH="/usr/local/lib/agent-hub/provider-bin:$DEV_PATH",HOME="$DEV_HOME",TERM="xterm-256color",FNM_DIR="$DEV_HOME/.fnm",T3CODE_HOME="$DEV_HOME/.t3",T3CODE_HOST="0.0.0.0",T3CODE_PORT="3773",T3CODE_TAILSCALE_SERVE="true",T3CODE_TAILSCALE_SERVE_PORT="443",T3CODE_SERVER_BROWSER_SANDBOX="0",DOCKER_HOST="$DOCKER_HOST",ANDROID_HOME="$DEV_HOME/Android/Sdk",MALLOC_ARENA_MAX="2",GOGC="20"
 
 [program:opencode]
 command=/usr/bin/python3 /usr/local/bin/agent-hub-opencode-server -- opencode serve --port 4096 --hostname 0.0.0.0 --print-logs

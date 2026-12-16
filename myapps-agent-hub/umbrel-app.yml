@@ -2,7 +2,7 @@ manifestVersion: 1
 id: myapps-agent-hub
 category: developer
 name: Agent Hub
-version: "1.0.23"
+version: "1.0.24"
 tagline: Self-hosted AI coding agent servers (T3 Code, OpenCode, Codex)
 icon: https://raw.githubusercontent.com/vytorrennan/my-umbrel-apps/main/myapps-agent-hub/icon.svg
 description: >-
@@ -33,12 +33,13 @@ gallery:
   - https://raw.githubusercontent.com/vytorrennan/my-umbrel-apps/main/myapps-agent-hub/screenshots/2.png
   - https://raw.githubusercontent.com/vytorrennan/my-umbrel-apps/main/myapps-agent-hub/screenshots/3.png
 releaseNotes: >-
-  - New image 1.0.23: supervised adb-phone-forward and adb-phone-link services for the physical
-  dev phone on the Umbrel USB (T3 Device panel lists it; screen kept on only while viewed)
+  - New image 1.0.24: T3 Code runs through its own service launcher, so the sidebar Update
+  button updates T3 itself (nightly track), with database backup and automatic rollback
 
-  - Remove the DinD Android emulator (archived in Projects/android-emulator-archive)
+  - T3 is installed by its official installer instead of npm; the t3-nightly-autoupdate
+  script is removed
 
-  - Includes the tailscaled GOGC/GOMEMLIMIT entrypoint settings from 1.0.22
+  - Tailscale maintenance restores the HTTPS 443 route to T3 if a restart drops it
 dependencies: []
 path: ""
 defaultUsername: ""

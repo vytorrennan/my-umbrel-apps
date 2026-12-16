@@ -109,15 +109,21 @@ RUN curl -fsSL https://fnm.vercel.app/install | bash -s -- --install-dir /home/d
     /home/developer/.fnm/fnm default lts-latest && \
     node --version && npm --version
 
-# Install OpenCode, T3 Code, Codex CLI and Claude Code as global npm tools.
+# Install OpenCode, Codex CLI and Claude Code as global npm tools.
 # Antigravity CLI (agy) remains available on demand. allow-scripts opts npm 11 into
 # running native build scripts and selecting OpenCode's platform binary.
 ENV OPENCODE_VERSION=2.1.4
 RUN mkdir -p /home/developer/.npm-global && \
     npm config set prefix /home/developer/.npm-global && \
     npm config set allow-scripts=@opencode/cli,@openai/codex,@anthropic-ai/claude-code,node-pty,msgpackr-extract --location=user && \
-    npm install -g "@opencode/cli@$OPENCODE_VERSION" t3@nightly @openai/codex @anthropic-ai/claude-code && \
+    npm install -g "@opencode/cli@$OPENCODE_VERSION" @openai/codex @anthropic-ai/claude-code && \
     opencode --version && claude --version
+
+# Install T3 Code with its official installer (nightly track): runtimes go to
+# ~/.t3/runtime/versions and ~/.local/bin/t3 points at the active one. Supervisor
+# runs it through T3's service launcher so T3 can update itself.
+RUN curl -fsSL https://t3.codes/install.sh | T3CODE_CHANNEL=nightly sh && \
+    /home/developer/.local/bin/t3 --version
 
 # Install Antigravity CLI (agy) for the developer user (creates
 # ~/.local/bin/agy and ~/.antigravity/bin/run_agy_remote_control.sh)
@@ -139,7 +145,7 @@ RUN install -o developer -g developer -m 644 /tmp/agent-hub-build/.zshrc /home/d
     install -D -m 644 /tmp/agent-hub-build/ssh_config /etc/ssh/ssh_config.d/50-agent-hub.conf && \
     install -d -o developer -g developer /home/developer/Projects && \
     install -m 755 /tmp/agent-hub-build/entrypoint.sh /entrypoint.sh && \
-    for helper in pair-t3 set-lan-host agent-hub-info codex-ssd-guard t3-nightly-autoupdate agent-hub-opencode-v2 adb-phone adb-phone-link; do \
+    for helper in pair-t3 set-lan-host agent-hub-info codex-ssd-guard agent-hub-opencode-v2 adb-phone adb-phone-link; do \
       install -m 755 "/tmp/agent-hub-build/$helper.sh" "/usr/local/bin/$helper"; \
     done && \
     rm -rf /tmp/agent-hub-build

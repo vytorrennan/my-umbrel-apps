@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Update stable Tailscale daily and reconcile Supervisor's running executable."""
+"""Update stable Tailscale daily, reconcile Supervisor's running executable and keep T3's HTTPS route."""
+import json
 import os
 import subprocess
 import time
@@ -13,11 +14,27 @@ def reconcile():
     except (ValueError, FileNotFoundError):
         pass
 
+T3_ROUTE = "http://127.0.0.1:3773"
+
+def ensure_t3_serve():
+    """T3 can skip its tailscale serve setup after a restart (now also after self-updates)."""
+    status = subprocess.run(["/usr/bin/tailscale", "serve", "status", "--json"],
+                            capture_output=True, text=True, timeout=30)
+    if status.returncode != 0:
+        return
+    web = (json.loads(status.stdout or "{}") or {}).get("Web") or {}
+    if any(host.endswith(":443") and (handlers.get("Handlers") or {}).get("/", {}).get("Proxy") == T3_ROUTE
+           for host, handlers in web.items()):
+        return
+    subprocess.run(["/usr/bin/tailscale", "serve", "--bg", "--https=443", T3_ROUTE], timeout=30)
+    print("Tailscale maintenance: restored serve 443 -> " + T3_ROUTE, flush=True)
+
 def main():
     next_update = 0
     while True:
         try:
             reconcile()
+            ensure_t3_serve()
             if time.monotonic() >= next_update:
                 result = subprocess.run(["/usr/bin/tailscale", "update", "--yes", "--track=stable"], timeout=900)
                 next_update = time.monotonic() + (86400 if result.returncode == 0 else 3600)
