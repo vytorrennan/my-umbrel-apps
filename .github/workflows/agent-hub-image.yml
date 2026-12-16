@@ -1,0 +1,138 @@
+# Builds the Agent Hub image and publishes it to Docker Hub.
+#
+# The tag is the app version in umbrel-app.yml, which docker-compose.yml must
+# reference. A push to main publishes that tag once: changing files without
+# bumping the version only checks that the image still builds, so a released
+# tag never changes under Umbrel. Run the workflow by hand with "overwrite" to
+# rebuild a tag that is already published.
+#
+# Pull requests build and smoke-test the image without publishing it.
+name: Agent Hub image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - myapps-agent-hub/**
+      - .github/workflows/agent-hub-image.yml
+  pull_request:
+    paths:
+      - myapps-agent-hub/**
+      - .github/workflows/agent-hub-image.yml
+  workflow_dispatch:
+    inputs:
+      overwrite:
+        description: Rebuild and replace the tag even if it is already published
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-hub-image-${{ github.ref }}
+  # Never cancel a publish halfway; superseded pull request builds can go.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  APP_DIR: myapps-agent-hub
+  IMAGE: docker.io/vytor/agent-hub
+  PLATFORM: linux/amd64
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the version and check the compose file uses it
+        id: meta
+        run: |
+          version="$(sed -n 's/^version: *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' "$APP_DIR/umbrel-app.yml" | head -n 1)"
+          if [ -z "$version" ]; then
+            echo "::error file=$APP_DIR/umbrel-app.yml::No version found"
+            exit 1
+          fi
+          tag="$IMAGE:$version"
+          if ! grep -Eq "^[[:space:]]+image:[[:space:]]+${tag//./\\.}[[:space:]]*$" "$APP_DIR/docker-compose.yml"; then
+            echo "::error file=$APP_DIR/docker-compose.yml::Expected 'image: $tag' to match version $version in umbrel-app.yml"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to Docker Hub
+        # Fork pull requests get no secrets; they only build.
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Decide whether to publish
+        id: plan
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          OVERWRITE: ${{ inputs.overwrite || false }}
+        run: |
+          publish=false
+          if [ "$EVENT" != pull_request ] && [ "$REF" = refs/heads/main ]; then
+            if docker buildx imagetools inspect "$TAG" > /dev/null 2>&1; then
+              if [ "$OVERWRITE" = true ]; then
+                publish=true
+                echo "::warning::Replacing the published $TAG"
+              else
+                echo "::notice::$TAG is already published; building only. Bump the version in umbrel-app.yml to publish a new image."
+              fi
+            else
+              publish=true
+            fi
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Publish $TAG: $publish" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Free disk space for the image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build${{ steps.plan.outputs.publish == 'true' && ' and publish' || '' }}
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ env.APP_DIR }}
+          platforms: ${{ env.PLATFORM }}
+          tags: ${{ steps.meta.outputs.tag }}
+          push: ${{ steps.plan.outputs.publish == 'true' }}
+          # Keep an unpublished build in Docker for the smoke test.
+          load: ${{ steps.plan.outputs.publish != 'true' }}
+          cache-from: type=gha,scope=agent-hub
+          cache-to: type=gha,scope=agent-hub,mode=max
+
+      - name: Smoke-test the image
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          docker run --rm --platform "$PLATFORM" --entrypoint bash "$TAG" -c '
+            set -e
+            /home/developer/.local/bin/t3 --version
+            claude --version
+            codex --version
+            opencode --version
+            test -x /entrypoint.sh
+            grep -q "__service-launcher" /entrypoint.sh
+            python3 -m py_compile /usr/local/bin/agent-hub-tailscale-maintenance
+          '
+
+      - name: Summary
+        if: steps.plan.outputs.publish == 'true'
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          echo "Published \`$TAG\` (\`$DIGEST\`). Umbrel can install the update now." >> "$GITHUB_STEP_SUMMARY"
