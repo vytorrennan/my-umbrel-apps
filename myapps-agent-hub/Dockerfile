@@ -101,7 +101,7 @@ WORKDIR /home/developer
 ENV FNM_DIR=/home/developer/.fnm
 ENV GH_CONFIG_DIR=/home/developer/.config/gh
 ENV ANDROID_HOME=/home/developer/Android/Sdk
-ENV PATH=/home/developer/.npm-global/bin:/home/developer/.fnm/aliases/default/bin:/home/developer/.fnm/current/bin:/home/developer/.fnm:/home/developer/.local/bin:/home/developer/Android/Sdk/platform-tools:/home/developer/Android/Sdk/emulator:/usr/local/bin:/usr/bin:/bin
+ENV PATH=/home/developer/.npm-global/bin:/home/developer/.fnm/aliases/default/bin:/home/developer/.fnm/current/bin:/home/developer/.fnm:/home/developer/.local/bin:/home/developer/Android/Sdk/platform-tools:/usr/local/bin:/usr/bin:/bin
 
 # Install fnm and Node.js LTS, then set it as the default
 RUN curl -fsSL https://fnm.vercel.app/install | bash -s -- --install-dir /home/developer/.fnm --skip-shell && \
@@ -132,17 +132,14 @@ COPY .zshrc .bashrc ssh_config entrypoint.sh scripts/ /tmp/agent-hub-build/
 COPY scripts/codex-window-starter.py /usr/local/lib/agent-hub/codex-window-starter.py
 COPY --chmod=644 scripts/agent-hub-opencode-server.py /usr/local/bin/agent-hub-opencode-server
 COPY --chmod=755 scripts/agent-hub-provider-npm.py /usr/local/lib/agent-hub/provider-bin/npm
-COPY --chmod=755 scripts/agent-hub-android.py /usr/local/bin/agent-hub-android
-COPY --chmod=755 scripts/agent-hub-emulator.py /usr/local/bin/agent-hub-emulator
-COPY --chmod=755 scripts/agent-hub-emulator.py /usr/local/bin/agent-hub-avdmanager
 COPY --chmod=755 scripts/skills-sync.py /usr/local/bin/skills-sync
-COPY --chmod=644 android/Dockerfile android/entrypoint.sh /usr/local/lib/agent-hub/android/
+COPY --chmod=755 scripts/adb-phone-forward.py /usr/local/bin/adb-phone-forward
 RUN install -o developer -g developer -m 644 /tmp/agent-hub-build/.zshrc /home/developer/.zshrc && \
     install -o developer -g developer -m 644 /tmp/agent-hub-build/.bashrc /home/developer/.bashrc && \
     install -D -m 644 /tmp/agent-hub-build/ssh_config /etc/ssh/ssh_config.d/50-agent-hub.conf && \
     install -d -o developer -g developer /home/developer/Projects && \
     install -m 755 /tmp/agent-hub-build/entrypoint.sh /entrypoint.sh && \
-    for helper in pair-t3 set-lan-host agent-hub-info codex-ssd-guard t3-nightly-autoupdate agent-hub-opencode-v2; do \
+    for helper in pair-t3 set-lan-host agent-hub-info codex-ssd-guard t3-nightly-autoupdate agent-hub-opencode-v2 adb-phone adb-phone-link; do \
       install -m 755 "/tmp/agent-hub-build/$helper.sh" "/usr/local/bin/$helper"; \
     done && \
     rm -rf /tmp/agent-hub-build

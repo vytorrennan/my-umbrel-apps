@@ -7,7 +7,7 @@ SECRETS="$CFG_DIR/secrets.env"
 LOG_DIR=/var/log/agent-hub
 SUPERVISOR_CONF=/etc/supervisor/supervisord.conf
 
-DEV_PATH="$DEV_HOME/.npm-global/bin:$DEV_HOME/.fnm/aliases/default/bin:$DEV_HOME/.fnm/current/bin:$DEV_HOME/.fnm:$DEV_HOME/.local/bin:$DEV_HOME/Android/Sdk/platform-tools:$DEV_HOME/Android/Sdk/emulator:/usr/local/bin:/usr/bin:/bin"
+DEV_PATH="$DEV_HOME/.npm-global/bin:$DEV_HOME/.fnm/aliases/default/bin:$DEV_HOME/.fnm/current/bin:$DEV_HOME/.fnm:$DEV_HOME/.local/bin:$DEV_HOME/Android/Sdk/platform-tools:/usr/local/bin:/usr/bin:/bin"
 DOCKER_HOST="${DOCKER_HOST:-tcp://dind:2375}"
 
 # ---------------------------------------------------------------------------
@@ -17,8 +17,6 @@ DOCKER_HOST="${DOCKER_HOST:-tcp://dind:2375}"
 # ---------------------------------------------------------------------------
 chown developer:developer "$DEV_HOME" 2>/dev/null || true
 install -d -o developer -g developer "$CFG_DIR" "$DEV_HOME/.local/share" "$DEV_HOME/.local/state" "$DEV_HOME/.cache" 2>/dev/null || true
-# The SDK facade exposes only the managed DinD phone to T3. No downloads or boot.
-su developer -s /bin/bash -c '/usr/local/bin/agent-hub-android install-facade'
 chown developer:developer "$DEV_HOME/.zshrc" "$DEV_HOME/.bashrc" 2>/dev/null || true
 # The home volume preserves older shell configs across image rebuilds.
 # Load the completion package bundled in the image for existing Bash terminals.
@@ -164,7 +162,7 @@ done
 
 # ---------------------------------------------------------------------------
 # 4. Supervisor config for the services, all running as developer (t3,
-#    opencode, tailscaled and optional Android bridge).
+#    opencode, tailscaled and the Android dev phone link).
 # ---------------------------------------------------------------------------
 # The home volume can hide the npm packages bundled in a rebuilt image.
 # Upgrade old persisted installations before either server opens the database.
@@ -268,20 +266,35 @@ stdout_logfile_maxbytes=1MB
 stdout_logfile_backups=2
 environment=HOME="$DEV_HOME",PYTHONUNBUFFERED="1"
 
-# No SDK downloads or emulator startup on fresh installations. This reconnects
-# only installations explicitly enabled by agent-hub-android setup/start.
-[program:android-adb]
-command=/usr/local/bin/agent-hub-android bridge
+# Physical dev phone on the Umbrel host's USB (see ANDROID.md). The forwarder
+# relays 127.0.0.1:5038 to the host ADB server over Tailscale's SOCKS5 proxy
+# (for adb-phone); the link keeps dev-machine's own ADB server connected to the
+# phone over Wi-Fi so T3's Device panel lists it, and keeps its screen on only
+# while a T3 viewer is watching.
+[program:adb-phone-forward]
+command=/usr/bin/python3 /usr/local/bin/adb-phone-forward
 user=developer
 autostart=true
 autorestart=true
+redirect_stderr=true
+stdout_logfile=$LOG_DIR/adb-phone-forward.log
+stdout_logfile_maxbytes=1MB
+stdout_logfile_backups=1
+environment=HOME="$DEV_HOME",PYTHONUNBUFFERED="1"
+
+[program:adb-phone-link]
+command=/usr/local/bin/adb-phone-link
+user=developer
+autostart=true
+autorestart=true
+startsecs=5
 stopasgroup=true
 killasgroup=true
 redirect_stderr=true
-stdout_logfile=$LOG_DIR/android-adb.log
+stdout_logfile=$LOG_DIR/adb-phone-link.log
 stdout_logfile_maxbytes=1MB
-stdout_logfile_backups=2
-environment=PATH="$DEV_PATH",HOME="$DEV_HOME",DOCKER_HOST="$DOCKER_HOST",PYTHONUNBUFFERED="1"
+stdout_logfile_backups=1
+environment=PATH="$DEV_PATH",HOME="$DEV_HOME"
 EOF
 
 # ---------------------------------------------------------------------------
