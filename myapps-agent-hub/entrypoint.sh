@@ -172,7 +172,8 @@ su developer -s /bin/bash -c "export PATH='$DEV_PATH'; command -v claude >/dev/n
 # old npm copy that would shadow it, and park service state left by an earlier
 # systemd attempt (protocol 2), which the launcher refuses to start from.
 if [ ! -x "$DEV_HOME/.local/bin/t3" ]; then
-  su developer -s /bin/sh -c "curl -fsSL https://t3.codes/install.sh | T3CODE_HOME='$DEV_HOME/.t3' T3CODE_CHANNEL=nightly sh" ||
+  T3_NIGHTLY="$(curl -fsSL https://registry.npmjs.org/-/package/t3/dist-tags | sed -n 's/.*"nightly":"\([^"]*\)".*/\1/p' || true)"
+  su developer -s /bin/sh -c "curl -fsSL https://t3.codes/install.sh | T3CODE_HOME='$DEV_HOME/.t3' T3CODE_CHANNEL=nightly T3CODE_VERSION='$T3_NIGHTLY' sh" ||
     echo "[agent-hub] WARNING: could not install T3 Code; the t3 program will not start"
 fi
 rm -rf "$DEV_HOME/.npm-global/lib/node_modules/t3" "$DEV_HOME/.npm-global/bin/t3"

@@ -122,7 +122,11 @@ RUN mkdir -p /home/developer/.npm-global && \
 # Install T3 Code with its official installer (nightly track): runtimes go to
 # ~/.t3/runtime/versions and ~/.local/bin/t3 points at the active one. Supervisor
 # runs it through T3's service launcher so T3 can update itself.
-RUN curl -fsSL https://t3.codes/install.sh | T3CODE_CHANNEL=nightly sh && \
+# The installer finds the newest nightly through the GitHub API, which rate-limits
+# shared CI runners; take the version from npm's nightly tag instead.
+RUN T3CODE_VERSION="$(curl -fsSL https://registry.npmjs.org/-/package/t3/dist-tags | sed -n 's/.*"nightly":"\([^"]*\)".*/\1/p')" && \
+    test -n "$T3CODE_VERSION" && \
+    curl -fsSL https://t3.codes/install.sh | T3CODE_VERSION="$T3CODE_VERSION" T3CODE_CHANNEL=nightly sh && \
     /home/developer/.local/bin/t3 --version
 
 # Install Antigravity CLI (agy) for the developer user (creates
